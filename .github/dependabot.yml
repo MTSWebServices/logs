@@ -15,18 +15,12 @@ updates:
         update-types:
           - "minor"
           - "patch"
-      eslint-plugins:
-        patterns:
-          - "eslint*"
-          - "@typescript-eslint/*"
-          - "@stylistic/*"
       nestjs-ecosystem:
         patterns:
           - "@nestjs/*"
       development-dependencies:
         dependency-type: "development"
         exclude-patterns:
-          - "eslint*"
           - "@nestjs/*"
     commit-message:
       prefix: "chore"

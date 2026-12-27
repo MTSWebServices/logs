@@ -341,7 +341,7 @@ scrape_configs:
 ### Technology Stack
 
 - **Framework**: [NestJS](https://nestjs.com/) - Enterprise-grade Node.js framework
-- **Runtime**: Node.js 20+
+- **Runtime**: Node.js 26 LTS
 - **Containerization**: Docker
 - **Monitoring**: Prometheus metrics
 

@@ -62,13 +62,14 @@ npm test
 
 ## Coding Standards
 
-This project uses ESLint and follows NestJS best practices. Key principles:
+This project uses Oxlint, Prettier and Vitest with the NestJS ESM template.
+Use `.js` extensions in relative imports, including in TypeScript files.
 
 ### Code Style
 
-- **Line length**: Maximum 120 characters
-- **Indentation**: 4 spaces
-- **Quotes**: Use double quotes `"` or template literals `` ` ``
+- **Line length**: Prettier's default print width (80 characters)
+- **Indentation**: 2 spaces
+- **Quotes**: Use single quotes `'` or template literals `` ` ``
 - **Semicolons**: Always use semicolons
 - **Braces**: Always use braces for control structures
 
@@ -77,7 +78,7 @@ This project uses ESLint and follows NestJS best practices. Key principles:
 ```typescript
 // Good
 if (condition) {
-    doSomething();
+  doSomething();
 }
 
 const message = `Hello ${name}`;
@@ -93,7 +94,7 @@ const message = 'Hello ' + name;
 Follow [Conventional Commits](https://www.conventionalcommits.org/):
 
 ```bash
-feat: add support for new ESLint rule
+feat: add support for new Oxlint rule
 fix: correct TypeScript configuration issue
 docs: update README with new examples
 chore: upgrade dependencies
