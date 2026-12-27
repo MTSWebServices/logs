@@ -1,9 +1,11 @@
-FROM node:26-alpine AS build
+FROM node:26-alpine AS base
 
 WORKDIR /app
 
 COPY package*.json ./
-RUN npm ci
+
+FROM base AS build
+RUN --mount=type=cache,target=/root/.npm npm ci
 
 COPY tsconfig*.json nest-cli.json vitest.config*.ts ./
 COPY ./src ./src
@@ -15,15 +17,20 @@ RUN npm run test:e2e
 RUN npm run build
 
 
-FROM node:26-alpine AS production
+FROM base AS production
 
-ARG NODE_ENV=production
-ENV NODE_ENV=${NODE_ENV}
+ENV NODE_ENV=production
+RUN --mount=type=cache,target=/root/.npm npm ci --omit=dev
 
-WORKDIR /app
-COPY package*.json ./
-RUN npm ci --omit=dev
+ARG VERSION=dev
+ARG REVISION=unknown
+LABEL org.opencontainers.image.source="https://github.com/MobileTeleSystems/logs" \
+      org.opencontainers.image.licenses="MIT" \
+      org.opencontainers.image.version="${VERSION}" \
+      org.opencontainers.image.revision="${REVISION}"
 
 COPY --from=build /app/dist ./dist
 
+USER node
+EXPOSE 3000
 CMD ["node", "dist/main.js"]

@@ -1,30 +1,13 @@
-import type { INestApplication } from '@nestjs/common';
-import { Test } from '@nestjs/testing';
-import request from 'supertest';
-import type { App } from 'supertest/types.js';
-import { AppModule } from '../src/app.module.js';
+import { useHttp } from './use-http.js';
 
-describe('AppController (e2e)', () => {
-  let app: INestApplication<App>;
-
-  beforeAll(async () => {
-    const moduleFixture = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
-
-    app = moduleFixture.createNestApplication();
-    await app.init();
-  });
-
-  afterAll(async () => {
-    await app.close();
-  });
+describe('Logs API (e2e)', () => {
+  const http = useHttp();
 
   describe.each(['log', 'logs'])('/%s', (prefix) => {
     it.each(['log', 'warn', 'error', 'debug', 'verbose'])(
       'POST /%s',
       async (level) => {
-        await request(app.getHttpServer())
+        await http()
           .post(`/${prefix}/${level}`)
           .send({ foo: 'bar' })
           .set('user-agent', 'test-agent')
@@ -36,8 +19,12 @@ describe('AppController (e2e)', () => {
     );
   });
 
+  it.each(['live', 'ready'])('GET /health/%s', async (probe) => {
+    await http().get(`/health/${probe}`).expect(200, { status: 'ok' });
+  });
+
   it('GET /metrics exposes Prometheus metrics', async () => {
-    await request(app.getHttpServer())
+    await http()
       .get('/metrics')
       .expect(200)
       .expect(/# TYPE process_cpu_user_seconds_total counter/);

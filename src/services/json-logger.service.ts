@@ -1,5 +1,6 @@
 import { Injectable, type LoggerService } from '@nestjs/common';
 import type { IncomingHttpHeaders } from 'node:http';
+import type { ClientLog } from '../log-body.js';
 
 export enum LogLevel {
   FATAL = 60,
@@ -12,12 +13,16 @@ export enum LogLevel {
 
 @Injectable()
 export class JsonLogger implements LoggerService {
-  logClient(level: LogLevel, body: object, headers: IncomingHttpHeaders) {
-    this.writeJson('Client log', level, {
-      ...body,
-      userAgent: headers['user-agent'] ?? 'not set',
-      userIp: headers['x-real-ip'] ?? 'not set',
-      traceId: headers['x-trace-id'],
+  logClient(level: LogLevel, body: ClientLog, headers: IncomingHttpHeaders) {
+    const { message = 'Client log', traceId: bodyTraceId, ...data } = body;
+    this.writeJson(message, level, {
+      source: 'browser',
+      traceId: headers['x-trace-id'] ?? bodyTraceId,
+      client: {
+        userAgent: headers['user-agent'] ?? 'not set',
+        ip: headers['x-real-ip'] ?? 'not set',
+      },
+      data,
     });
   }
 

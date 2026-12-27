@@ -1,0 +1,58 @@
+{
+  "title": "Browser logs",
+  "uid": "browser-logs",
+  "schemaVersion": 39,
+  "refresh": "30s",
+  "time": { "from": "now-1h", "to": "now" },
+  "templating": {
+    "list": [
+      { "name": "prometheus", "type": "datasource", "query": "prometheus" },
+      {
+        "name": "job", "type": "query", "refresh": 1,
+        "datasource": { "type": "prometheus", "uid": "$prometheus" },
+        "query": "label_values(logs_received_bytes_total, job)"
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1, "title": "Accepted logs per second", "type": "timeseries",
+      "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "$prometheus" },
+      "targets": [{ "refId": "A", "expr": "sum by (level) (rate(logs_received_total{job=\"$job\"}[$__rate_interval]))", "legendFormat": "{{level}}" }]
+    },
+    {
+      "id": 2, "title": "Rejected logs per second", "type": "timeseries",
+      "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "$prometheus" },
+      "targets": [{ "refId": "A", "expr": "sum by (reason) (rate(logs_rejected_total{job=\"$job\"}[$__rate_interval]))", "legendFormat": "{{reason}}" }]
+    },
+    {
+      "id": 3, "title": "HTTP requests per second", "type": "timeseries",
+      "gridPos": { "x": 0, "y": 8, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "$prometheus" },
+      "targets": [{ "refId": "A", "expr": "sum by (status) (rate(http_requests_total{job=\"$job\"}[$__rate_interval]))", "legendFormat": "{{status}}" }]
+    },
+    {
+      "id": 4, "title": "HTTP latency p95", "type": "timeseries",
+      "gridPos": { "x": 12, "y": 8, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "$prometheus" },
+      "fieldConfig": { "defaults": { "unit": "s" } },
+      "targets": [{ "refId": "A", "expr": "histogram_quantile(0.95, sum by (route, le) (rate(http_request_duration_seconds_bucket{job=\"$job\"}[$__rate_interval])))", "legendFormat": "{{route}}" }]
+    },
+    {
+      "id": 5, "title": "Accepted traffic", "type": "timeseries",
+      "gridPos": { "x": 0, "y": 16, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "$prometheus" },
+      "fieldConfig": { "defaults": { "unit": "Bps" } },
+      "targets": [{ "refId": "A", "expr": "sum(rate(logs_received_bytes_total{job=\"$job\"}[$__rate_interval]))", "legendFormat": "Accepted" }]
+    },
+    {
+      "id": 6, "title": "Payload size p95", "type": "timeseries",
+      "gridPos": { "x": 12, "y": 16, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "$prometheus" },
+      "fieldConfig": { "defaults": { "unit": "bytes" } },
+      "targets": [{ "refId": "A", "expr": "histogram_quantile(0.95, sum by (le) (rate(logs_payload_bytes_bucket{job=\"$job\"}[$__rate_interval])))", "legendFormat": "Payload" }]
+    }
+  ]
+}

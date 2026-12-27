@@ -7,22 +7,52 @@ name: Docker
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   schedule:
-    - cron: '0 12 5 1,6 *'  # 5th day of month, 2 times a year (Jan, Jun) at 12:00 UTC
+    - cron: '0 12 5 1,6 *' # 5th day of month, 2 times a year (Jan, Jun) at 12:00 UTC
   workflow_dispatch:
+
+concurrency:
+  group: logs-release
+  cancel-in-progress: false
 
 jobs:
   build:
-
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      packages: write
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          ref: main
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm audit --omit=dev --audit-level=high
+
+      - name: Prepare local release commit and tag
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          npm run release
+          version=$(node -p "require('./package.json').version")
+          test "$(git rev-list -n 1 "refs/tags/v$version")" = "$(git rev-parse HEAD)"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - uses: ./.github/actions/check-image
+
+      - name: Check that the release still follows main
+        run: |
+          git fetch origin main
+          test "$(git rev-parse HEAD^)" = "$(git rev-parse FETCH_HEAD)"
 
       - name: Log into registry docker.io
         uses: docker/login-action@v3
@@ -31,31 +61,12 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USER }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Build and publish package
-        uses: actions/setup-node@v6
-        with:
-          node-version: 26
-          registry-url: https://registry.npmjs.org/
-      - run: git config --global user.email "elabutin@mts.ru"
-      - run: git config --global user.name "Eugene Labutin"
-      - run: npm ci
-      - run: npm run release
-      - run: git push && git push --tags
-
-      - name: Get version from package.json
+      - name: Publish the checked image
         run: |
-          VERSION=$(node -p "require('./package.json').version")
-          echo "VERSION=$VERSION" >> $GITHUB_ENV
-          echo "MAJOR=$(echo $VERSION | cut -d. -f1)" >> $GITHUB_ENV
-          echo "MINOR=$(echo $VERSION | cut -d. -f2)" >> $GITHUB_ENV
-          echo "PATCH=$(echo $VERSION | cut -d. -f3)" >> $GITHUB_ENV
+          for tag in "$VERSION" "${VERSION%.*}" "${VERSION%%.*}" latest; do
+            docker tag logs:checked "mtsrus/logs:$tag"
+            docker push "mtsrus/logs:$tag"
+          done
 
-      - name: Build and push Docker image
-        uses: docker/build-push-action@v6
-        with:
-          push: true
-          tags: |
-            mtsrus/logs:latest
-            mtsrus/logs:${{ env.MAJOR }}
-            mtsrus/logs:${{ env.MAJOR }}.${{ env.MINOR }}
-            mtsrus/logs:${{ env.MAJOR }}.${{ env.MINOR }}.${{ env.PATCH }}
+      - name: Publish release commit and tag together
+        run: git push --atomic origin HEAD:refs/heads/main "refs/tags/v$VERSION"

@@ -2,8 +2,8 @@ name: Test Pull Request
 
 on:
   pull_request:
-    branches: [ main ]
-    types: [ opened, synchronize, reopened ]
+    branches: [main]
+    types: [opened, synchronize, reopened]
 
 permissions:
   contents: read
@@ -23,7 +23,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v6
         with:
-          node-version: 'latest'
+          node-version-file: .node-version
           cache: 'npm'
 
       - name: Install dependencies
@@ -32,12 +32,7 @@ jobs:
       - name: Run Oxlint
         run: npm run lint
 
-      - name: Run unit tests
-        run: npm run test
-
       - name: Check for security vulnerabilities
-        run: npm audit --production
-        continue-on-error: true
+        run: npm audit --omit=dev --audit-level=high
 
-      - name: Verify Docker image can be built
-        run: docker build -t logs:test .
+      - uses: ./.github/actions/check-image

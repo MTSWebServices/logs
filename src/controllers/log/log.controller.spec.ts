@@ -38,9 +38,9 @@ describe('AppController', () => {
     expect(output).toHaveBeenCalledOnce();
     expect(JSON.parse(output.mock.calls[0][0])).toEqual({
       message: 'checkout',
-      foo: 'bar',
-      userAgent: 'test-agent',
-      userIp: '127.0.0.1',
+      source: 'browser',
+      client: { userAgent: 'test-agent', ip: '127.0.0.1' },
+      data: { level: 0, service: 'client', foo: 'bar' },
       traceId: 'trace-123',
       time: expect.any(Number),
       level,

@@ -12,6 +12,9 @@
     "url": "https://github.com/MobileTeleSystems/logs.git"
   },
   "type": "module",
+  "engines": {
+    "node": "26.x"
+  },
   "scripts": {
     "build": "nest build",
     "deploy": "nest deploy",
@@ -23,7 +26,7 @@
     "lint": "oxlint --type-aware src/ test/",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:cov": "vitest run --coverage",
+    "test:cov": "vitest run --coverage --config ./vitest.config.coverage.ts",
     "test:debug": "vitest --inspect-brk --no-file-parallelism",
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
     "release": "cliff-jumper --name 'logs' --package-path '.' --no-skip-changelog --no-skip-tag"

@@ -1,0 +1,21 @@
+name: Check production image
+description: Build the local checkout and verify the production container before publication
+runs:
+  using: composite
+  steps:
+    - name: Build image with type checking, unit and end-to-end checks
+      shell: bash
+      run: |
+        docker build --load -t logs:checked \
+          --build-arg VERSION="$(node -p "require('./package.json').version")" \
+          --build-arg REVISION="$(git rev-parse HEAD)" .
+    - name: Check production startup and ingestion
+      shell: bash
+      run: |
+        id=$(docker run -d -p 127.0.0.1::3000 logs:checked)
+        trap 'docker logs "$id"; docker rm -f "$id"' EXIT
+        url="http://$(docker port "$id" 3000/tcp)"
+        curl -fsS --retry 10 --retry-connrefused --retry-delay 1 --max-time 5 "$url/health/ready"
+        status=$(curl -sS --max-time 5 -o /dev/null -w '%{http_code}' \
+          -H 'Content-Type: application/json' -d '{"message":"smoke"}' "$url/logs/log")
+        test "$status" = 201
