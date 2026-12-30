@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.0.6] - 2026-12-30
+
+### 🐛 Bug Fixes
+
+- *(deps)* Update minimatch used by the Nest CLI
+
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
 ## [2.0.5] - 2026-12-30
 
 ### 🐛 Bug Fixes
