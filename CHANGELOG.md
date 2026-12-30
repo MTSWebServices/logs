@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.0.3] - 2026-12-30
+
+### ⚙️ Miscellaneous Tasks
+
+- *(deps)* Bump dependabot/fetch-metadata from 2 to 3 (#38)
+
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
 ## [2.0.2] - 2026-12-30
 
 ### ⚙️ Miscellaneous Tasks
