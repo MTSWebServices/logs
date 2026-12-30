@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.0.4] - 2026-12-30
+
+### ⚙️ Miscellaneous Tasks
+
+- Align formatting and Git hooks, add typecheck and Docker health check
+- Group Dependabot updates and require passing checks before merging
+
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
 ## [2.0.3] - 2026-12-30
 
 ### ⚙️ Miscellaneous Tasks
