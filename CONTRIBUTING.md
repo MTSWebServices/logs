@@ -53,8 +53,8 @@ Enhancement suggestions are welcome! Please provide:
 git clone https://github.com/YOUR_USERNAME/logs.git
 cd logs
 
-# Install dependencies
-npm install
+# Install dependencies and Husky hooks (lint-staged and commitlint)
+npm ci
 
 # Run tests
 npm test
@@ -68,8 +68,8 @@ Use `.js` extensions in relative imports, including in TypeScript files.
 ### Code Style
 
 - **Line length**: Prettier's default print width (80 characters)
-- **Indentation**: 2 spaces
-- **Quotes**: Use single quotes `'` or template literals `` ` ``
+- **Indentation**: 4 spaces
+- **Quotes**: Use double quotes `"` or template literals `` ` ``
 - **Semicolons**: Always use semicolons
 - **Braces**: Always use braces for control structures
 
@@ -78,7 +78,7 @@ Use `.js` extensions in relative imports, including in TypeScript files.
 ```typescript
 // Good
 if (condition) {
-  doSomething();
+    doSomething();
 }
 
 const message = `Hello ${name}`;
@@ -105,7 +105,8 @@ chore: upgrade dependencies
 Before submitting your PR:
 
 ```bash
-# Run linter
+# Check types, then run Oxlint and Prettier
+npm run typecheck
 npm run lint
 
 # Run tests

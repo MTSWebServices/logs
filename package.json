@@ -17,19 +17,28 @@
   },
   "scripts": {
     "build": "nest build",
+    "typecheck": "tsc --noEmit --incremental false",
     "deploy": "nest deploy",
-    "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
+    "format": "prettier --write \"{src,test}/**/*.ts\" \"vitest.config*.ts\"",
     "start": "nest start",
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main",
-    "lint": "oxlint --type-aware src/ test/",
+    "lint": "oxlint --type-aware src/ test/ && prettier --check \"{src,test}/**/*.ts\" \"vitest.config*.ts\"",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:cov": "vitest run --coverage --config ./vitest.config.coverage.ts",
     "test:debug": "vitest --inspect-brk --no-file-parallelism",
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
-    "release": "cliff-jumper --name 'logs' --package-path '.' --no-skip-changelog --no-skip-tag"
+    "release": "cliff-jumper --name 'logs' --package-path '.' --no-skip-changelog --no-skip-tag",
+    "prepare": "husky"
+  },
+  "lint-staged": {
+    "{src,test}/**/*.ts": [
+      "oxlint --type-aware --fix",
+      "prettier --write"
+    ],
+    "vitest.config*.ts": "prettier --write"
   },
   "dependencies": {
     "@nestjs/common": "^12.7.6",
@@ -52,6 +61,8 @@
     "@types/node": "^26.6.12",
     "@types/supertest": "^7.2.1",
     "@vitest/coverage-v8": "^5.1.2",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.1",
     "oxlint": "^1.99.0",
     "oxlint-tsgolint": "^7.1.2000",
     "prettier": "^3.10.3",
