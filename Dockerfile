@@ -1,27 +1,36 @@
-FROM node:25-alpine AS build
+FROM node:26-alpine AS base
 
 WORKDIR /app
 
-COPY package*.json tsconfig*.json nest-cli.json eslint.config.mjs ./
-RUN npm ci
+COPY package*.json ./
 
+FROM base AS build
+RUN --mount=type=cache,target=/root/.npm npm ci
+
+COPY tsconfig*.json nest-cli.json vitest.config*.ts ./
 COPY ./src ./src
 COPY ./test ./test
 
+RUN npm exec -- tsc --noEmit --incremental false
 RUN npm run test
 RUN npm run test:e2e
 RUN npm run build
 
 
-FROM node:25-alpine AS production
+FROM base AS production
 
-ARG NODE_ENV=production
-ENV NODE_ENV=${NODE_ENV}
+ENV NODE_ENV=production
+RUN --mount=type=cache,target=/root/.npm npm ci --omit=dev
 
-WORKDIR /app
-COPY package*.json ./
-RUN npm ci --omit=dev
+ARG VERSION=dev
+ARG REVISION=unknown
+LABEL org.opencontainers.image.source="https://github.com/MobileTeleSystems/logs" \
+      org.opencontainers.image.licenses="MIT" \
+      org.opencontainers.image.version="${VERSION}" \
+      org.opencontainers.image.revision="${REVISION}"
 
 COPY --from=build /app/dist ./dist
 
-CMD ["node", "dist/main"]
+USER node
+EXPOSE 3000
+CMD ["node", "dist/main.js"]

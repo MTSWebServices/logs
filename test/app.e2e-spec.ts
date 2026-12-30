@@ -1,73 +1,32 @@
-/* eslint-disable @typescript-eslint/no-unsafe-argument */
-import { Test, TestingModule } from "@nestjs/testing";
-import { INestApplication } from "@nestjs/common";
-import * as request from "supertest";
-import { AppModule } from "./../src/app.module";
+import { useHttp } from './use-http.js';
 
-describe("AppController (e2e)", () => {
-    let app: INestApplication;
+describe('Logs API (e2e)', () => {
+  const http = useHttp();
 
-    beforeEach(async () => {
-        const moduleFixture: TestingModule = await Test.createTestingModule({
-            imports: [AppModule],
-        }).compile();
+  describe.each(['log', 'logs'])('/%s', (prefix) => {
+    it.each(['log', 'warn', 'error', 'debug', 'verbose'])(
+      'POST /%s',
+      async (level) => {
+        await http()
+          .post(`/${prefix}/${level}`)
+          .send({ foo: 'bar' })
+          .set('user-agent', 'test-agent')
+          .set('x-real-ip', '127.0.0.1')
+          .set('x-trace-id', 'trace-123')
+          .expect(201)
+          .expect('');
+      },
+    );
+  });
 
-        app = moduleFixture.createNestApplication();
-        await app.init();
-    });
+  it.each(['live', 'ready'])('GET /health/%s', async (probe) => {
+    await http().get(`/health/${probe}`).expect(200, { status: 'ok' });
+  });
 
-    it("/log/log (POST)", () => {
-        return request(app.getHttpServer())
-            .post("/log/log")
-            .send({ foo: "bar" })
-            .set("user-agent", "test-agent")
-            .set("x-real-ip", "127.0.0.1")
-            .set("x-trace-id", "trace-123")
-            .expect(201)
-            .expect("");
-    });
-
-    it("/log/warn (POST)", () => {
-        return request(app.getHttpServer())
-            .post("/log/warn")
-            .send({ foo: "bar" })
-            .set("user-agent", "test-agent")
-            .set("x-real-ip", "127.0.0.1")
-            .set("x-trace-id", "trace-123")
-            .expect(201)
-            .expect("");
-    });
-
-    it("/log/error (POST)", () => {
-        return request(app.getHttpServer())
-            .post("/log/error")
-            .send({ foo: "bar" })
-            .set("user-agent", "test-agent")
-            .set("x-real-ip", "127.0.0.1")
-            .set("x-trace-id", "trace-123")
-            .expect(201)
-            .expect("");
-    });
-
-    it("/log/debug (POST)", () => {
-        return request(app.getHttpServer())
-            .post("/log/debug")
-            .send({ foo: "bar" })
-            .set("user-agent", "test-agent")
-            .set("x-real-ip", "127.0.0.1")
-            .set("x-trace-id", "trace-123")
-            .expect(201)
-            .expect("");
-    });
-
-    it("/log/verbose (POST)", () => {
-        return request(app.getHttpServer())
-            .post("/log/verbose")
-            .send({ foo: "bar" })
-            .set("user-agent", "test-agent")
-            .set("x-real-ip", "127.0.0.1")
-            .set("x-trace-id", "trace-123")
-            .expect(201)
-            .expect("");
-    });
+  it('GET /metrics exposes Prometheus metrics', async () => {
+    await http()
+      .get('/metrics')
+      .expect(200)
+      .expect(/# TYPE process_cpu_user_seconds_total counter/);
+  });
 });

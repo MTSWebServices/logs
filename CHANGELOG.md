@@ -2,6 +2,42 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.0.1] - 2026-12-30
+
+### ⚙️ Miscellaneous Tasks
+
+- *(deps)* Bump actions/setup-node from 6 to 7 (#149)
+
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+## [2.0.0] - 2026-12-27
+
+### 🚀 Features
+
+- *(logs)* [**breaking**] Validate browser events and expose ingestion metrics
+
+### 🐛 Bug Fixes
+
+- *(ci)* Retry Docker readiness checks on connection resets
+
+### ⚙️ Miscellaneous Tasks
+
+- Migrate to NestJS 12 with ESM, Vitest and Oxlint
+- *(deps)* Bump actions/checkout from 6 to 7 (#68)
+- *(deps)* Bump actions/setup-node from 6 to 7 (#77)
+
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+## [1.2.16] - 2026-06-05
+
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
 ## [1.2.15] - 2026-01-14
 
 # Changelog
