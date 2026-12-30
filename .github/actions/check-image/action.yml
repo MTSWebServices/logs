@@ -15,7 +15,7 @@ runs:
         id=$(docker run -d -p 127.0.0.1::3000 logs:checked)
         trap 'docker logs "$id"; docker rm -f "$id"' EXIT
         url="http://$(docker port "$id" 3000/tcp)"
-        curl -fsS --retry 10 --retry-connrefused --retry-delay 1 --max-time 5 "$url/health/ready"
+        curl -fsS --retry 10 --retry-all-errors --retry-delay 1 --max-time 5 "$url/health/ready"
         status=$(curl -sS --max-time 5 -o /dev/null -w '%{http_code}' \
           -H 'Content-Type: application/json' -d '{"message":"smoke"}' "$url/logs/log")
         test "$status" = 201
