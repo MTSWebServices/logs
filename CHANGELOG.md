@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.0.5] - 2026-12-30
+
+### 🐛 Bug Fixes
+
+- *(ci)* Run Dependabot checks on pull_request in public repositories
+
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
 ## [2.0.4] - 2026-12-30
 
 ### ⚙️ Miscellaneous Tasks
